@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noimageindex"><title>北海道紙繪地圖</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#23405a;--sea:#7cc4cf;--coral:#f0705a;--paper:#fffdf8;--sun:#ffd25e;--T:40deg}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--sea);color:var(--ink);font:17px/1.55 Huninn,"Yuanti TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+#stage{position:relative;flex:1;overflow:hidden;perspective:2600px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#plane{position:absolute;left:0;top:0;width:1700px;height:1560px;transform-origin:0 0;transform-style:preserve-3d}
+#plane.ease{transition:transform 1.5s cubic-bezier(.45,.05,.25,1)}
+#map{position:absolute;left:0;top:0;width:1700px;height:1560px;overflow:visible}
+.up{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(0deg);transition:transform .9s cubic-bezier(.3,1.7,.5,1)}
+.in .up{transform:translate(-50%,-100%) rotateX(calc(var(--T)*-1))}
+.up svg{display:block;overflow:visible}
+.pop{width:150px;text-align:center}
+.pop svg{width:150px;height:122px;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.pop:hover svg,.pop.on svg{transform:scale(1.14) rotate(-2deg)}
+.pop b{display:inline-block;position:relative;margin-top:-7px;background:var(--paper);padding:1px 11px;border-radius:5px;font-size:20px;font-weight:400;white-space:nowrap;box-shadow:2px 4px 0 #1f5a5f4d}
+.pop.on b{background:var(--coral);color:#fff}
+#car{z-index:3;pointer-events:none;width:58px}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .3 0 0 0 0 .35 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#title{position:absolute;left:max(24px,env(safe-area-inset-left));top:24px;background:var(--paper);padding:18px 24px 20px;border-radius:6px;transform:rotate(-1.6deg);box-shadow:5px 8px 0 #1f5a5f40;transition:transform .5s,opacity .4s;max-width:calc(100vw - 48px)}
+#title::before{content:"";position:absolute;top:-13px;left:38%;width:92px;height:26px;background:#ffd25ed9;transform:rotate(2deg)}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.1;margin:0 0 6px;font-weight:400}
+#title p{margin:0 0 14px}
+.go{background:var(--coral);color:#fff;min-height:46px;padding:0 24px;border-radius:8px;box-shadow:0 5px 0 #b94835;font-size:19px}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b94835}
+.open #title{transform:translateY(-130%) rotate(-4deg);opacity:0;visibility:hidden}
+#home{position:absolute;left:20px;top:20px;background:var(--paper);min-height:44px;padding:0 18px;border-radius:8px;box-shadow:3px 5px 0 #1f5a5f40;visibility:hidden}
+.open #home{visibility:visible}
+#book{position:absolute;z-index:5;right:18px;top:18px;bottom:18px;width:min(460px,46vw);background:var(--paper);border-radius:8px;box-shadow:-6px 9px 0 #1f5a5f40;transform:translateX(calc(100% + 50px)) rotate(4deg);visibility:hidden;transition:transform .6s cubic-bezier(.3,1.25,.5,1),visibility .6s;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;cursor:auto}
+.open #book{transform:none;visibility:visible}
+#head{padding:18px 22px 16px;background:var(--c,#ffd25e);position:relative;padding-right:70px;clip-path:polygon(0 0,100% 0,100% 94%,92% 99%,80% 95%,67% 100%,52% 95%,38% 99%,24% 95%,11% 100%,0 95%)}
+#head h2{font-size:32px;line-height:1.15;margin:0;font-weight:400}
+#head p{margin:0 0 2px;font-size:16px}
+#x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;background:var(--paper);font-size:24px;line-height:1}
+#scroll{overflow-y:auto;flex:1;padding:12px 20px 26px;overscroll-behavior:contain}
+#note{margin:4px 0 16px}
+#pics{columns:2;column-gap:16px}
+.pic{break-inside:avoid;display:block;width:100%;margin:0 0 18px;padding:8px 8px 9px;background:#fff;border-radius:3px;box-shadow:2px 4px 0 #23405a26,0 0 0 1px #23405a14;font-size:15px;line-height:1.35;text-align:left;transform:rotate(var(--r));transition:transform .25s}
+.pic:hover{transform:rotate(0) translateY(-4px)}
+.pic img{display:block;width:100%;height:auto;margin-bottom:7px;background:#dfeeee}
+#nav{display:flex;gap:12px;padding:12px 20px 14px;border-top:2px dashed #23405a33}
+#nav button{flex:1;min-height:46px;border-radius:8px;background:#e2f1f0}
+#nav #next{background:var(--coral);color:#fff;flex:1.6}
+#nav button:disabled{opacity:.4;cursor:default}
+#ribbon{position:relative;z-index:6;display:flex;gap:22px;overflow-x:auto;background:var(--paper);padding:9px 22px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 0 #1f5a5f33}
+.day{flex:none;display:flex;align-items:center;gap:5px;margin:auto}
+.day span{font-size:15px;padding-right:3px;color:#4a6880}
+.day button{min-height:44px;padding:0 11px;border-radius:8px;white-space:nowrap;font-size:16px}
+.day button:hover{background:#e2f1f0}.day button.on{background:var(--ink);color:#fff}
+dialog{border:0;padding:0;background:none;color:#fff;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+dialog::backdrop{background:#173247f0}
+#lb{height:100%;display:grid;grid-template-rows:1fr auto;justify-items:center;gap:12px;padding:20px 16px}
+#lb img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border:10px solid #fff;border-radius:4px;align-self:center}
+#bar{display:flex;align-items:center;gap:14px;max-width:100%}
+#bar button{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ink);font-size:22px}
+#cap{text-align:center;min-width:min(240px,45vw)}#cap small{display:block;font-size:14px;opacity:.8}
+@media(max-width:760px){
+#title{left:16px;top:22px;padding:14px 18px 16px}
+#book{left:8px;right:8px;top:auto;bottom:0;width:auto;height:60%;border-radius:10px 10px 0 0;transform:translateY(110%)}
+#head{padding:12px 64px 14px 18px}#head h2{font-size:26px}#x{top:10px}
+#scroll{padding:8px 14px 18px}#pics{column-gap:12px}#nav{padding:9px 14px}
+#home{left:12px;top:12px}#ribbon{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style></head><body>
+<div id="stage"><div id="plane"><svg id="map" viewBox="0 0 1700 1560" aria-hidden="true"></svg></div><div id="grain"></div>
+<header id="title"><h1>夏天的北海道</h1><p>2026 年 8 月 13 日到 19 日，繞了一大圈</p><button class="go" id="start">出發</button></header>
+<button id="home">看整張地圖</button>
+<aside id="book" aria-label="這一站的照片"><div id="head"><p id="when"></p><h2 id="name"></h2><button id="x" aria-label="關閉">×</button></div>
+<div id="scroll"><p id="note"></p><div id="pics"></div></div><div id="nav"><button id="prev">上一站</button><button id="next">下一站</button></div></aside></div>
+<nav id="ribbon" aria-label="行程"></nav>
+<dialog id="dlg" aria-label="照片"><div id="lb"><img id="big" alt=""><div id="bar"><button id="lp" aria-label="上一張">‹</button><div id="cap"></div><button id="ln" aria-label="下一張">›</button><button id="lx" aria-label="關閉">×</button></div></div></dialog>
+<script>
+{
+const PH={"p001": {"src": "photos/001.jpg", "w": 750, "h": 1000, "t": "8 月 13 日"}, "p002": {"src": "photos/002.jpg", "w": 750, "h": 1000, "t": "8 月 13 日"}, "p003": {"src": "photos/003.jpg", "w": 750, "h": 1000, "t": "8 月 13 日"}, "p004": {"src": "photos/004.jpg", "w": 750, "h": 1000, "t": "8 月 13 日"}, "p005": {"src": "photos/005.jpg", "w": 750, "h": 1000, "t": "8 月 13 日"}, "p006": {"src": "photos/006.jpg", "w": 1024, "h": 863, "t": "8 月 14 日"}, "p007": {"src": "photos/007.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p008": {"src": "photos/008.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p009": {"src": "photos/009.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p010": {"src": "photos/010.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p011": {"src": "photos/011.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p012": {"src": "photos/012.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p013": {"src": "photos/013.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p014": {"src": "photos/014.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p015": {"src": "photos/015.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p016": {"src": "photos/016.jpg", "w": 1000, "h": 750, "t": "8 月 14 日"}, "p017": {"src": "photos/017.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p018": {"src": "photos/018.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p019": {"src": "photos/019.jpg", "w": 750, "h": 1000, "t": "8 月 14 日"}, "p020": {"src": "photos/020.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p021": {"src": "photos/021.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p022": {"src": "photos/022.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p023": {"src": "photos/023.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p024": {"src": "photos/024.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p025": {"src": "photos/025.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p026": {"src": "photos/026.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p027": {"src": "photos/027.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p028": {"src": "photos/028.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p029": {"src": "photos/029.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p030": {"src": "photos/030.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p031": {"src": "photos/031.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p032": {"src": "photos/032.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p033": {"src": "photos/033.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p034": {"src": "photos/034.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p035": {"src": "photos/035.jpg", "w": 1000, "h": 750, "t": "8 月 15 日"}, "p036": {"src": "photos/036.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p037": {"src": "photos/037.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p038": {"src": "photos/038.jpg", "w": 750, "h": 1000, "t": "8 月 15 日"}, "p039": {"src": "photos/039.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p040": {"src": "photos/040.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p041": {"src": "photos/041.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p042": {"src": "photos/042.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p043": {"src": "photos/043.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p044": {"src": "photos/044.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p045": {"src": "photos/045.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p046": {"src": "photos/046.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p047": {"src": "photos/047.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p048": {"src": "photos/048.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p049": {"src": "photos/049.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p050": {"src": "photos/050.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p051": {"src": "photos/051.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p052": {"src": "photos/052.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p053": {"src": "photos/053.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p054": {"src": "photos/054.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p055": {"src": "photos/055.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p056": {"src": "photos/056.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p057": {"src": "photos/057.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p058": {"src": "photos/058.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p059": {"src": "photos/059.jpg", "w": 1000, "h": 932, "t": "8 月 16 日"}, "p060": {"src": "photos/060.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p061": {"src": "photos/061.jpg", "w": 750, "h": 1000, "t": "8 月 16 日"}, "p062": {"src": "photos/062.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p063": {"src": "photos/063.jpg", "w": 1000, "h": 750, "t": "8 月 16 日"}, "p064": {"src": "photos/064.jpg", "w": 1000, "h": 750, "t": "8 月 17 日"}, "p065": {"src": "photos/065.jpg", "w": 750, "h": 1150, "t": "8 月 17 日"}, "p066": {"src": "photos/066.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p067": {"src": "photos/067.jpg", "w": 1000, "h": 750, "t": "8 月 17 日"}, "p068": {"src": "photos/068.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p069": {"src": "photos/069.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p070": {"src": "photos/070.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p071": {"src": "photos/071.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p072": {"src": "photos/072.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p073": {"src": "photos/073.jpg", "w": 1000, "h": 750, "t": "8 月 17 日"}, "p074": {"src": "photos/074.jpg", "w": 1000, "h": 750, "t": "8 月 17 日"}, "p075": {"src": "photos/075.jpg", "w": 750, "h": 1000, "t": "8 月 17 日"}, "p076": {"src": "photos/076.jpg", "w": 1000, "h": 750, "t": "8 月 18 日"}, "p077": {"src": "photos/077.jpg", "w": 1000, "h": 750, "t": "8 月 18 日"}, "p078": {"src": "photos/078.jpg", "w": 750, "h": 1000, "t": "8 月 18 日"}, "p079": {"src": "photos/079.jpg", "w": 1000, "h": 750, "t": "8 月 18 日"}, "p080": {"src": "photos/080.jpg", "w": 750, "h": 1000, "t": "8 月 18 日"}, "p081": {"src": "photos/081.jpg", "w": 750, "h": 1000, "t": "8 月 19 日"}, "p082": {"src": "photos/082.jpg", "w": 750, "h": 1000, "t": "8 月 19 日"}, "p083": {"src": "photos/083.jpg", "w": 750, "h": 1000, "t": "8 月 19 日"}, "p084": {"src": "photos/084.jpg", "w": 750, "h": 1000, "t": "8 月 19 日"}, "p085": {"src": "photos/085.jpg", "w": 1000, "h": 750, "t": "8 月 19 日"}, "p086": {"src": "photos/086.jpg", "w": 1000, "h": 750, "t": "8 月 19 日"}, "p087": {"src": "photos/087.jpg", "w": 1000, "h": 750, "t": "8 月 19 日"}};
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const X=l=>(l-139.2)*239.8, Y=l=>(45.75-l)*330;
+// 紙片：每片先畫一層偏移的陰影，再畫本體
+const P=(d,f,x='')=>`<path d="${d}" transform="translate(2 3)" fill="#1d4250" opacity=".24"/><path d="${d}" fill="${f}" ${x}/>`;
+const C=(x,y,r,f,ry=r)=>P(`M${x-r} ${y}a${r} ${ry} 0 1 0 ${2*r} 0a${r} ${ry} 0 1 0 ${-2*r} 0z`,f);
+const R=(x,y,w,h,f)=>P(`M${x} ${y}h${w}v${h}h${-w}z`,f);
+const D=(x,y,r=2.4,f='#23405a')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const L=(d,c='#23405a',w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tree=(x,y,s=1,f='#4f9a75')=>`<g transform="translate(${x} ${y}) scale(${s})">${R(-3,-12,6,12,'#9a6b4c')}${P('M-17 -9L0 -35L17 -9z',f)}${P('M-13 -24L0 -47L13 -24z','#6bb488')}</g>`;
+const A={
+plane:P('M20 104Q14 84 36 88Q44 66 68 78Q92 62 106 84Q134 78 136 104z','#fff')+P('M70 56L36 22L50 20L98 50z','#5fa8c9')+P('M18 34L12 12L26 14L42 40z','#f0705a')+P('M16 40Q12 32 26 34L116 44Q146 49 148 60Q146 70 116 68L40 56Q22 52 16 40z','#fff')+P('M76 60L52 92L68 92L106 64z','#7cc0dc')+[62,76,90,104].map((x,i)=>D(x,50+i*1.6,3,'#4f8fb5')).join('')+P('M126 52Q138 53 142 58L128 58z','#4f8fb5'),
+ramen:[[26,14],[134,14]].map(([x,y])=>L(`M${x} -6V${y}`)+C(x,y+18,17,'#f0705a',20)+R(x-8,y-5,16,5,'#23405a')+R(x-8,y+35,16,5,'#23405a')+L(`M${x-14} ${y+12}q14 6 28 0M${x-14} ${y+24}q14 6 28 0`,'#fff',2)).join('')+P('M28 74Q80 48 132 74z','#f3b44c')+L('M44 70q8-10 16 0t16 0t16 0t16 0','#fff1bd',5)+C(60,62,14,'#fff')+D(60,62,7,'#f79a35')+P('M88 70L94 36L116 40L112 72z','#2f5d4f')+P('M22 72H138Q134 108 102 116H58Q26 108 22 72z','#e9574a')+L('M30 84h100','#fff',4)+L('M106 70L148 34M100 68L140 28','#9a6b4c',4),
+pizza:P('M12 12H92V78Q82 72 72 78Q62 84 52 78Q42 72 32 78Q22 84 12 78z','#fff')+R(4,6,96,8,'#9a6b4c')+C(52,42,18,'#23405a')+C(52,42,11,'#fff')+C(52,42,5,'#23405a')+P('M118 8h14v22q12 8 12 22v62h-38V52q0-14 12-22z','#3f7fa8')+R(106,62,38,30,'#fffdf8')+P('M120 2h10v10h-10z','#f0705a')+C(64,100,42,'#e8a44e',19)+C(64,98,34,'#e9574a',14)+[[46,96],[66,90],[84,98],[62,104]].map(([x,y])=>C(x,y,7,'#fff3d6',4)).join('')+D(54,92,3,'#4f9a75')+D(76,104,3,'#4f9a75'),
+fire:P('M-2 120L34 42L58 78L84 30L128 92L162 120z','#3f7f78')+P('M34 42L46 62L36 58L27 66L22 68z','#fff')+P('M84 30L98 50L86 46L74 54L72 52z','#fff')+P('M-4 120Q30 82 70 104Q110 80 164 120z','#62ad84')+[['#ffd25e',120,18,24],['#f0705a',42,8,18],['#fff',84,2,10]].map(([c,x,y,r])=>Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,q=Math.cos(a),w=Math.sin(a);return L(`M${x+q*r*.35} ${y+w*r*.35}L${x+q*r} ${y+w*r}`,c,4)}).join('')).join('')+L('M0 96L150 50',undefined,2)+L('M80 72V82')+R(64,81,32,22,'#f0705a')+R(69,85,9,9,'#d9f1f4')+R(82,85,9,9,'#d9f1f4'),
+coffee:tree(18,118,1.5)+tree(144,118,1.7)+tree(122,120,1)+L('M88 34L96 -4','#23405a',6)+P('M46 34H114L106 112Q80 120 54 112z','#e7f5f6')+P('M49 54H111L105 109Q80 117 55 109z','#7a4632')+R(42,28,76,9,'#fff')+P('M60 66h40v28h-40z','#fff')+L('M70 78h14v5q-7 8-14 0zM84 79q7 0 4 5M74 73q2-3 0-5','#7a4632',2)+P('M36 110H124Q126 122 80 122Q34 122 36 110z','#c99462'),
+bear:P('M-4 94Q20 60 52 82Q96 46 164 94z','#62ad84')+P('M-4 72H110V112H98Q98 88 85 88Q72 88 72 112H62Q62 88 49 88Q36 88 36 112H26Q26 88 13 88Q0 88 -4 100z','#dcd6c8')+L('M-2 79H108','#b5ad9c',2)+C(108,40,9,'#6e4632')+C(142,40,9,'#6e4632')+P('M94 120Q88 78 110 66H140Q162 78 156 120z','#7f533b')+C(125,55,25,'#8f6046',22)+C(125,63,11,'#e7c9a5',8)+D(125,59,4)+D(114,50)+D(136,50)+L('M121 66q4 4 8 0')+P('M92 84Q80 76 84 66Q98 66 104 82z','#8f6046')+P('M-6 108Q40 100 90 112T164 110V122H-6z','#5fb3c6'),
+akan:P('M4 86L40 34L62 62L84 40L120 86z','#4f8a86')+tree(14,104,1.2)+P('M0 92Q76 82 160 92V122H0z','#4fa5be')+P('M84 58L92 10L102 12L103 34L118 14L126 20L108 60L106 104H94z','#c78a5a')+[[98,40],[101,56],[99,72]].map(p=>D(p[0],p[1],4,'#ffe58f')).join('')+C(48,88,31,'#58a05f',30)+L('M26 76l-4-4M36 64l-3-5M52 60l1-6M66 68l5-4M74 82l6-1M30 106l-5 3M70 104l5 3','#3e8249',3)+D(38,84,4.5,'#fff')+D(57,84,4.5,'#fff')+D(39,85)+D(56,85)+L('M43 95q5 5 10 0')+D(30,94,4,'#f59a8b')+D(65,94,4,'#f59a8b')+R(112,96,50,7,'#e0653f')+R(118,84,4,36,'#e0653f')+R(146,84,4,36,'#e0653f'),
+pass:P('M0 76Q50 44 92 66Q130 50 160 74V100H0z','#5d9fb4')+P('M0 78H160V108H0z','#3f9cc1')+C(52,86,28,'#4a8c69',8)+P('M-4 104Q60 84 164 102V122H-4z','#7cc07f')+P('M94 4L110 -6L126 4V114H94z','#fff')+P('M126 4L134 10V112L126 114z','#cfdfe2')+`<g fill="#23405a" font-size="25" text-anchor="middle" font-family="Huninn,Yuanti TC,PingFang TC,sans-serif"><text x="110" y="36">美</text><text x="110" y="67">幌</text><text x="110" y="98">峠</text></g>`+L('M0 100H88M14 92V116M46 92V116M78 92V116','#9a6b4c',5),
+cabin:tree(12,114,1.5)+R(102,14,14,30,'#b95f4b')+R(30,58,104,56,'#d99c5f')+L('M32 70h100M32 82h100M32 94h100M32 106h100','#b5793f',2)+P('M18 64L82 10L146 64L134 70H30z','#4d7d85')+C(82,48,10,'#fff3c9')+R(48,74,22,18,'#fff3c9')+R(78,76,20,38,'#8b5638')+P('M98 118L148 96L162 106V118z','#ffe3a3')+P('M98 106L148 84L162 94L112 106z','#c9803f')+P('M96 118H164V123H96z','#fff'),
+mashu:P('M-4 70L34 46L58 60L96 16L120 46L164 66V120H-4z','#4b8f7a')+P('M96 16L106 30L95 28L87 34L84 30z','#e6f2dc')+C(80,88,78,'#7fbf86',32)+C(80,85,64,'#2f6fb0',23)+C(80,88,50,'#3d86c6',15)+P('M74 88Q80 72 92 78Q100 80 102 88z','#4f9a75')+P('M-2 28Q0 14 14 18Q22 6 36 16Q50 14 50 28z','#fff')+L('M48 96q6-4 12 0t12 0M92 98q6-4 12 0','#a9d6ee',2.5),
+bird:R(16,28,10,90,'#e9574a')+R(134,28,10,90,'#e9574a')+P('M0 10Q80 22 160 10L156 26Q80 34 4 26z','#e9574a')+R(10,42,140,8,'#e9574a')+P('M112 84L152 64L156 72L120 98z','#3b4a58')+P('M38 92Q36 48 80 48Q124 48 124 92Q122 120 80 120Q40 120 38 92z','#fff')+P('M104 62Q128 74 120 106Q104 92 104 62z','#566878')+D(64,78,3.5)+D(88,78,3.5)+P('M72 82h8l-4 7z','#3b4a58')+D(57,88,5,'#f8b5aa')+D(96,88,5,'#f8b5aa')+L('M70 118v6M86 118v6','#3b4a58',3),
+tanuki:P('M6 30h26v88h-26z','#f3efe2')+P('M2 32L19 4L36 32z','#d65b4c')+C(19,48,10,'#fff')+L('M19 42v6l5 3')+R(12,94,14,24,'#9a6b4c')+P('M128 54h30v64h-30z','#7fb6c9')+[62,78,94].map(y=>R(133,y,7,8,'#fff3c9')+R(146,y,7,8,'#fff3c9')).join('')+C(58,34,11,'#c98253')+C(106,34,11,'#c98253')+P('M54 120Q46 80 68 76H96Q118 80 110 120z','#e9574a')+P('M76 78H88V120H76z','#fff')+P('M58 90Q40 84 38 66Q48 60 54 70L68 82z','#e9574a')+C(82,54,34,'#e5a473',29)+P('M50 50Q60 34 82 44Q104 34 114 50Q108 66 92 58Q82 54 72 58Q56 66 50 50z','#8b4f35')+D(68,52,5,'#fff')+D(96,52,5,'#fff')+D(68,53,3)+D(96,53,3)+C(82,62,5,'#23405a',3)+L('M74 69q8 8 16 0'),
+corn:P('M34 120Q18 70 46 44Q66 78 78 120z','#5aa568')+P('M126 120Q142 70 114 44Q94 78 82 120z','#6fbb74')+P('M50 112Q44 30 80 4Q116 30 110 112Q80 126 50 112z','#fff4cf')+[0,1,2,3,4,5,6].map(r=>[0,1,2,3].map(c=>r||c%3?D(62+c*12,26+r*12,4.6,(r+c)%3?'#ffe9a2':'#fff'):'').join('')).join('')+P('M40 120Q44 82 76 78Q78 104 80 122z','#7cc77e')+P('M120 120Q116 86 84 80Q80 104 80 122z','#5aa568')+D(70,62,3.5)+D(90,62,3.5)+L('M75 70q5 5 10 0')};
+const S=[
+{n:'新千歲機場',d:'8/13',t:'8 月 13 日下午',g:[42.79,141.68],o:[462,1072],a:'plane',c:'#a9dcec',x:'雲層底下開始出現一格一格的田，北海道到了。',p:['p001|機翼下的雲海','p002|降落前看到的田野']},
+{n:'旭川',d:'8/13',t:'8 月 13 日晚上、14 日上午',g:[43.78,142.385],o:[690,628],a:'ramen',c:'#ffc3a3',x:'第一晚逛燈籠巷、吃烤肉和拉麵。隔天早上去男山酒造。',p:['p003|掛滿燈籠的小巷','p004|滋滋作響的烤肉','p005|旭川的拉麵','p006|超大的男山酒瓶']},
+{n:'上川',d:'8/14',t:'8 月 14 日中午',g:[43.845,142.775],o:[835,545],a:'pizza',c:'#ffdf8a',x:'午餐是兩片剛出爐的披薩，旁邊就是上川大雪酒造。',p:['p007|番茄起司披薩','p008|白醬起司披薩','p009|上川大雪酒造的暖簾']},
+{n:'層雲峽與黑岳',d:'8/14',t:'8 月 14 日下午到晚上',g:[43.72,142.945],o:[1005,540],a:'fire',c:'#b9dfb5',x:'搭纜車再換吊椅上黑岳。晚上剛好遇上第 64 回峽谷火祭，表演結束後在峽谷裡放煙火。',p:['p010|黑岳纜車站','p011|纜車窗外','p012|遠方的山和雲','p013|再換雙人吊椅','p014|路上的綠色毛毛蟲','p015|從黑岳看層雲峽','p016|路邊遇到鹿','p017|夜晚的溪流','p018|峽谷裡的煙火','p019|最大的一朵']},
+{n:'三國峠',d:'8/15',t:'8 月 15 日早上',g:[43.578,143.13],o:[1085,742],a:'coffee',c:'#d9c3a5',x:'開過山口，在樹海前面喝一杯冰咖啡。',p:['p020|樹海前的冰咖啡']},
+{n:'糠平湖',d:'8/15',t:'8 月 15 日上午到中午',g:[43.39,143.19],o:[868,812],a:'bear',c:'#b4dcc0',x:'從展望台遠遠看見湖上的陶舒別川橋。路上還有棕熊出沒的告示。',p:['p021|湖對岸的陶舒別川橋','p022|橋拱看得更清楚','p023|林間小路','p024|棕熊出沒，請注意','p025|森林裡的舊鐵軌','p026|湖邊木屋','p027|湖邊的天空','p028|天空好大','p029|木屋裡的午餐','p030|白玉米「雪の妖精」']},
+{n:'阿寒湖',d:'8/15',t:'8 月 15 日、16 日晚上',g:[43.435,144.095],o:[1140,915],a:'akan',c:'#a7d8d2',x:'在湖畔住了兩晚。第一晚拿著發光手杖走進 Kamuy Lumina 的森林，兩個晚上都吃得很豐盛。',p:['p031|第一晚的前菜','p032|生魚片','p033|烤魚','p034|牛排','p035|甜點盤','p036|會發光的手杖','p037|藍色光束','p038|夜晚的森林步道','p039|第二晚的前菜','p040|一整串小番茄','p041|壽喜鍋','p042|土鍋飯','p043|水果甜點','p044|夜裡的碼頭','p045|雲縫裡的星空']},
+{n:'美幌峠',d:'8/16',t:'8 月 16 日上午',g:[43.647,144.2485],o:[1190,585],a:'pass',c:'#a8d3f0',x:'天氣好得不像話，整個屈斜路湖和湖中的島都看得清清楚楚。',p:['p046|途中的山景','p047|屈斜路湖全景','p048|美幌峠地標']},
+{n:'弟子屈 COVO',d:'8/16',t:'8 月 16 日下午',g:[43.531,144.413],o:[1300,862],a:'cabin',c:'#f8d19a',x:'原木小屋裡的午餐。披薩和義大利麵之後，還有招牌起司蛋糕。',p:['p049|原木屋頂','p050|瑪格麗特披薩','p051|番茄義大利麵','p052|起司堆成小山','p053|白醬披薩','p054|烤起司蛋糕','p055|小屋外觀']},
+{n:'摩周湖',d:'8/16',t:'8 月 16 日下午',g:[43.583,144.503],o:[1390,680],a:'mashu',c:'#9cc3ee',x:'一點霧都沒有的摩周湖，藍到有點不真實。',p:['p056|展望台另一側的山','p057|第一眼的摩周湖','p058|好藍','p059|換個角度看湖','p060|從高處看湖','p061|湖中央的小島','p062|開著小黃花的湖邊','p063|最後看一眼']},
+{n:'帶廣',d:'8/17',t:'8 月 17 日中午',g:[42.93,143.207],o:[965,1045],a:'bird',c:'#f7b9b0',x:'吃完咖哩去帶廣神社，花手水很美，還抽到一隻長尾山雀。',p:['p064|熱騰騰的咖哩','p065|帶廣神社','p066|花手水','p067|另一盆花','p068|樹下的石兔','p069|長尾山雀籤']},
+{n:'札幌',d:'8/17',t:'8 月 17 日晚上、18 日',g:[43.06,141.351],o:[425,868],a:'tanuki',c:'#f9b799',x:'狸小路正在辦狸祭。爐端燒、天婦羅、炙燒海膽，從晚上吃到隔天。',p:['p070|狸小路的大狸貓','p071|小缽前菜','p072|生魚片','p073|炭火串燒','p074|烤牛肉','p075|烤飯糰','p076|炸蝦天婦羅','p077|一整盒炙燒海膽','p078|海膽烤飯糰','p079|烤魚','p080|小鳥皮革']},
+{n:'回家',d:'8/19',t:'8 月 19 日',g:[42.79,141.68],o:[700,1082],a:'corn',c:'#ffe48f',x:'在機場啃完最後一根白玉米，飛回桃園。',p:['p081|現採玉米','p082|剝開是白色的','p083|下著雨的停機坪','p084|雲上面是晴天','p085|飛機餐','p086|看到台灣海岸線','p087|降落桃園']}];
+const pts=S.map(s=>[X(s.g[1]),Y(s.g[0])]);
+// ---------- 地圖 ----------
+const coast=[141.94,45.52,142.15,45.35,142.38,45.12,142.58,44.94,142.96,44.58,143.36,44.35,143.62,44.23,143.95,44.13,144.25,44.11,144.28,44.02,144.45,43.94,144.67,43.92,144.98,44.07,145.33,44.34,145.19,44.02,145.08,43.8,145.13,43.66,145.32,43.58,145.2,43.5,145.25,43.35,145.58,43.34,145.82,43.385,145.6,43.27,145.5,43.17,145.1,43.06,144.85,43.05,144.8,42.96,144.37,42.97,144.1,42.97,143.9,42.88,143.68,42.72,143.47,42.47,143.32,42.28,143.25,41.94,143.08,42.06,142.77,42.16,142.36,42.33,142.05,42.47,141.92,42.56,141.6,42.63,141.36,42.54,141.15,42.42,140.97,42.31,140.85,42.46,140.6,42.57,140.38,42.5,140.28,42.26,140.58,42.11,140.75,42.12,140.95,41.95,141.18,41.81,141,41.73,140.73,41.75,140.64,41.81,140.44,41.67,140.2,41.41,140.05,41.46,139.99,41.6,140.1,41.85,139.98,42.13,139.85,42.45,139.8,42.61,140.1,42.72,140.23,42.8,140.5,42.99,140.4,43.15,140.34,43.33,140.5,43.36,140.78,43.2,141,43.21,141.2,43.15,141.33,43.25,141.42,43.4,141.36,43.65,141.52,43.86,141.63,43.95,141.65,44.31,141.78,44.72,141.73,44.89,141.6,45.15,141.65,45.43,141.8,45.42];
+const pairs=a=>a.reduce((r,v,i)=>(i%2||r.push([X(v),Y(a[i+1])]),r),[]);
+const smooth=(q,k=.14)=>{const n=q.length,f=v=>v.toFixed(1);let d=`M${q[0].map(f)}`;for(let i=0;i<n;i++){const a=q[(i-1+n)%n],b=q[i],c=q[(i+1)%n],e=q[(i+2)%n];d+=`C${f(b[0]+(c[0]-a[0])*k)} ${f(b[1]+(c[1]-a[1])*k)} ${f(c[0]-(e[0]-b[0])*k)} ${f(c[1]-(e[1]-b[1])*k)} ${c.map(f)}`}return d+'z'};
+const blob=(lo,la,rx,ry,s)=>smooth(Array.from({length:11},(_,i)=>{const a=i*2*Math.PI/11,r=1+.16*Math.sin(i*2.4+s)+.1*Math.cos(i*4.1+s);return[X(lo)+Math.cos(a)*rx*r,Y(la)+Math.sin(a)*ry*r]}),.17);
+const land=[smooth(pairs(coast)),blob(141.24,45.18,20,23,1),blob(141.03,45.39,9,25,2),blob(139.46,42.15,14,22,3)];
+const all=(f,dy,x='')=>land.map(d=>`<path d="${d}" transform="translate(${dy*.4} ${dy})" fill="${f}" ${x}/>`).join('');
+const lay=(d,f)=>`<path d="${d}" transform="translate(3 7)" fill="#2c6b52" opacity=".22"/><path d="${d}" fill="${f}"/>`;
+const lake=(d)=>`<path d="${d}" fill="#4a8f83"/><path d="${d}" transform="translate(1.5 4)" fill="#5bb3d4"/>`;
+const via=[[610,790],[810,622],[885,640],[930,690],[940,750],[1050,850],[1175,725],[1245,700],[1268,738],[1150,900],[750,860],[530,950]];
+const ext=via.map((v,i)=>`Q${v} ${pts[i+1]}`);
+const route=`M${pts[0]}`+ext.join('');
+const waves=[[180,260],[330,470],[150,700],[260,1290],[900,1380],[1180,1240],[1480,1080],[1250,330],[1520,420],[980,160],[620,1330],[1640,820],[60,1000],[1450,1330]].map(([x,y])=>L(`M${x} ${y}q11-11 22 0t22 0t22 0`,'#b9e3e6',5)).join('');
+$('map').innerHTML=all('#9ad6d8',0,'stroke="#8dcdd3" stroke-width="110" stroke-linejoin="round"')+all('#b3e2dd',0,'stroke="#b3e2dd" stroke-width="54" stroke-linejoin="round"')+waves+all('#2f7f88',26,'opacity=".4"')+all('#a5b574',13)+all('#f6eeb9',0)+
+land.slice(0,1).map(d=>`<clipPath id="k"><path d="${d}"/></clipPath>`).join('')+`<g clip-path="url(#k)">`+
+lay(blob(142.95,43.45,150,235,1),'#d6e39d')+lay(blob(142.75,42.7,75,160,4),'#d6e39d')+lay(blob(144.35,43.65,160,90,2),'#d6e39d')+lay(blob(142.3,44.7,80,150,5),'#d6e39d')+lay(blob(140.9,42.95,100,66,3),'#d6e39d')+lay(blob(140.35,41.85,60,90,7),'#d6e39d')+lay(blob(145.05,44.05,60,55,1),'#d6e39d')+
+lay(blob(142.95,43.55,92,130,6),'#b5d488')+lay(blob(142.8,42.65,36,110,2),'#b5d488')+lay(blob(144.3,43.6,108,56,4),'#b5d488')+lay(blob(142.3,44.7,38,90,1),'#b5d488')+lay(blob(140.9,42.95,55,34,2),'#b5d488')+'</g>'+
+[[144.33,43.62,24,19],[144.54,43.585,11,13],[144.1,43.46,13,10],[141.33,42.76,17,12],[140.85,42.6,14,13],[143.19,43.37,7,15],[143.83,44.13,26,8]].map((l,i)=>lake(blob(...l,i))).join('')+
+S.map((s,i)=>`<path d="M${pts[i]}L${s.o}" stroke="#fffdf8" stroke-width="3"/><ellipse cx="${s.o[0]+9}" cy="${s.o[1]+3}" rx="66" ry="17" fill="#1d4250" opacity=".2"/>`).join('')+
+`<path d="${route}" fill="none" stroke="#fffdf8" stroke-width="9" stroke-linecap="round"/><path d="${route}" fill="none" stroke="#7d9b86" stroke-width="3.5" stroke-dasharray="3 11" stroke-linecap="round"/><path id="done" d="${route}" fill="none" stroke="#f0705a" stroke-width="6" stroke-linecap="round"/>`+
+pts.map(p=>`<circle cx="${p[0]+1.5}" cy="${p[1]+3}" r="8" fill="#1d4250" opacity=".3"/><circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#fffdf8"/><circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#f0705a"/>`).join('');
+// ---------- 立起來的紙片 ----------
+const plane=$('plane'),stage=$('stage');
+const add=(tag,cls,x,y,html)=>{const e=document.createElement(tag);e.className='up '+cls;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=html;plane.append(e);return e};
+const pops=S.map((s,i)=>{const e=add('button','pop',...s.o,`<svg viewBox="0 0 160 130" aria-hidden="true">${A[s.a]}</svg><b>${s.n}</b>`);e.style.transitionDelay=i*70+'ms';e.onclick=()=>go(i);return e});
+[[720,340],[765,400],[700,445],[800,300],[735,260],[900,455],[1010,470],[640,480],[700,730],[760,790],[640,870],[830,900],[850,1000],[945,1190],[800,1010],[1060,615],[1090,500],[1330,590],[1440,560],[1090,960],[340,960],[300,900],[390,1010],[270,1250],[300,1330],[240,1390],[310,1200],[580,700],[560,590]].forEach(([x,y],i)=>add('i','',x,y,`<svg width="44" height="54" viewBox="-20 -50 40 52" aria-hidden="true">${tree(0,0,i%3?.85:1.05,i%2?'#4f9a75':'#3f8a78')}</svg>`).style.transitionDelay=i*22+'ms');
+const boat=P('M4 40H76L64 58H16z','#f0705a')+P('M38 4V36H12z','#fff')+P('M43 10V36H64z','#ffd25e');
+const whale=P('M6 50Q8 18 44 20Q74 22 80 40Q88 38 88 26Q98 30 104 22Q106 44 88 50z','#4d7fa6')+D(26,38)+L('M30 14q-2-10-10-10M30 14q2-10 10-10','#fff',3);
+const cow=P('M14 22H60Q68 22 68 32V48H60V60H52V48H26V60H18V48H12z','#fff')+P('M30 22H48Q46 36 36 34z','#23405a')+P('M62 12H82V30Q72 38 62 30z','#fff')+P('M62 12H70V24H62z','#23405a')+C(73,30,8,'#f8b5aa',5)+D(76,20);
+[[210,560,boat,80,62],[1400,1180,whale,110,56],[1330,400,boat,80,62],[640,1270,whale,110,56],[1425,810,cow,90,64],[865,1150,cow,90,64],[655,300,cow,90,64]].forEach(([x,y,a,w,h])=>add('i','',x,y,`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${a}</svg>`));
+const car=add('i','',0,0,`<svg width="58" height="40" viewBox="0 0 58 40" aria-hidden="true">${P('M4 32V20L12 18L19 6H41L48 18L55 21V32z','#ffd25e')}${P('M17 18L22 9H29V18z','#d9f1f4')}${P('M32 18V9H39L44 18z','#d9f1f4')}${C(16,32,6,'#23405a')}${C(43,32,6,'#23405a')}</svg>`);car.id='car';
+// ---------- 路線 ----------
+const done=$('done'),total=done.getTotalLength();
+const stops=pts.map((_,i)=>{if(!i)return 0;const t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',`M${pts[0]}`+ext.slice(0,i).join(''));return t.getTotalLength()});
+done.style.strokeDasharray=`${total} ${total+20}`;
+let at=0,raf=0;
+const drive=v=>{const p=done.getPointAtLength(v),q=done.getPointAtLength(Math.min(total,v+2));car.style.left=p.x+'px';car.style.top=p.y+'px';done.style.strokeDashoffset=total-v;done.style.opacity=v<1?0:1;if(Math.abs(q.x-p.x)>.3)car.firstChild.style.transform=`scaleX(${(q.x<p.x)!==(back)?-1:1})`;at=v};
+let back=false;
+const travel=to=>{cancelAnimationFrame(raf);const from=at,len=Math.abs(to-from);back=to<from;if(still||len<1)return drive(to);const ms=Math.min(3200,900+len*4),t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-(2-2*k)**2/2;drive(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+// ---------- 鏡頭 ----------
+let cam={x:860,y:760,s:1,cx:0,cy:0},cur=-1;
+const small=()=>innerWidth<=760;
+const draw=ease=>{plane.classList.toggle('ease',!!ease);plane.style.transform=`translate3d(${cam.cx}px,${cam.cy}px,0) scale3d(${cam.s},${cam.s},${cam.s}) rotateX(40deg) translate(${-cam.x}px,${-cam.y}px)`};
+const frame=ease=>{const w=stage.clientWidth,h=stage.clientHeight;
+if(cur<0)cam={x:small()?930:870,y:760,s:Math.max(.56,Math.min(w/1420,h/1010)),cx:w/2,cy:h*(small()?.58:.53)};
+else{const p=pts[cur],o=S[cur].o,bw=small()?0:$('book').offsetWidth+18;cam={x:(p[0]+o[0])/2,y:(p[1]+o[1])/2-40,s:small()?1.05:1.55,cx:(w-bw)/2,cy:small()?h*.24:h*.54}}
+draw(ease)};
+const shots=i=>S[i].p.map(q=>{const[id,c]=q.split('|');return{id,c,...PH[id]}});
+const go=i=>{cur=i;document.body.classList.toggle('open',i>=0);
+pops.forEach((e,k)=>e.classList.toggle('on',k===i));
+document.querySelectorAll('.day button').forEach((e,k)=>{e.classList.toggle('on',k===i);if(k===i)e.parentNode.parentNode.scrollTo({left:e.offsetLeft-innerWidth/2+e.offsetWidth/2,behavior:still?'auto':'smooth'})});
+if(i>=0){const s=S[i];$('when').textContent=s.t;$('name').textContent=s.n;$('note').textContent=s.x;$('book').style.setProperty('--c',s.c);
+$('pics').innerHTML=shots(i).map((p,k)=>`<button class="pic" style="--r:${[-1.3,.9,-.6,1.4][k%4]}deg"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" alt="">${p.c}</button>`).join('');
+[...$('pics').children].forEach((b,k)=>b.onclick=()=>show(k));
+$('scroll').scrollTop=0;$('prev').disabled=!i;$('next').textContent=i<S.length-1?`下一站：${S[i+1].n}`:'回到整張地圖';travel(stops[i])}
+frame(true)};
+$('start').onclick=()=>go(0);$('home').onclick=$('x').onclick=()=>go(-1);
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur<S.length-1?cur+1:-1);
+$('ribbon').innerHTML=[...new Set(S.map(s=>s.d))].map(d=>`<div class="day"><span>${d}</span>${S.map((s,i)=>s.d===d?`<button data-i="${i}">${s.n}</button>`:'').join('')}</div>`).join('');
+$('ribbon').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+// ---------- 拖曳與縮放 ----------
+const pt=new Map();let moved=false,gap=0;
+const zoom=(k,x,y)=>{const s=Math.max(.4,Math.min(2.6,cam.s*k));k=s/cam.s;cam.cx=x+(cam.cx-x)*k;cam.cy=y+(cam.cy-y)*k;cam.s=s;draw()};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#book,#title,#home'))return;if(!pt.size)moved=false;pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0});
+addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;stage.classList.add('drag');pt.set(e.pointerId,[e.clientX,e.clientY]);
+if(pt.size>1){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(g/gap,(a[0]+b[0])/2,(a[1]+b[1])/2);gap=g}else{cam.cx+=dx;cam.cy+=dy;draw()}});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{pt.delete(e.pointerId);gap=0;if(!pt.size)stage.classList.remove('drag')}));
+stage.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+stage.addEventListener('wheel',e=>{if(e.target.closest('#book'))return;e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
+// ---------- 大圖 ----------
+let li=0;
+const show=k=>{const a=shots(cur);li=(k+a.length)%a.length;const p=a[li];$('big').src=p.src;$('big').alt=p.c;$('cap').innerHTML=`${p.c}<small>${p.t}</small>`;if(!$('dlg').open)$('dlg').showModal()};
+$('lp').onclick=()=>show(li-1);$('ln').onclick=()=>show(li+1);$('lx').onclick=()=>$('dlg').close();
+$('lb').onclick=e=>{if(e.target===$('lb'))$('dlg').close()};
+let sx=0;$('big').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});$('big').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45)show(li+(d<0?1:-1))});
+addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if($('dlg').open){if(d)show(li+d)}else if(e.key==='Escape')go(-1);else if(d){const n=cur+d;if(n>=0&&n<S.length)go(n)}});
+addEventListener('resize',()=>frame());
+drive(0);frame();setTimeout(()=>plane.classList.add('in'),150);
+}
+</script></body></html>
