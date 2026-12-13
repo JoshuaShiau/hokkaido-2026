@@ -338,11 +338,11 @@ let sx=0;$('big').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{pass
 addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if($('dlg').open){if(d)show(li+d)}else if(e.key==='Escape')go(-1);else if(d){const n=cur+d;if(n>=0&&n<S.length)go(n)}});
 addEventListener('resize',()=>frame());
 // ---------- 切換視角 ----------
-const setMode=v=>{cancelAnimationFrame(raf);solid=v;document.body.classList.toggle('iso',v);$('m2').setAttribute('aria-pressed',!v);$('m3').setAttribute('aria-pressed',v);history.replaceState(null,'',v?'#2.5d':location.pathname+location.search);
+const setMode=v=>{cancelAnimationFrame(raf);solid=v;document.body.classList.toggle('iso',v);$('m2').setAttribute('aria-pressed',!v);$('m3').setAttribute('aria-pressed',v);history.replaceState(null,'',v?location.pathname+location.search:'#flat');
 if(v&&!iso){buildIso();setTimeout(()=>$('iso').classList.add('in'),120)}
 if(iso)iso.marks.forEach((e,k)=>{e.classList.toggle('on',k===cur);e.lb.classList.toggle('on',k===cur)});
 drive(cur<0?at:stops[cur]);if(cur<0)tour();frame()};
 $('m2').onclick=()=>{if(solid)setMode(false)};$('m3').onclick=()=>{if(!solid)setMode(true)};
-setMode(location.hash==='#2.5d');setTimeout(()=>plane.classList.add('in'),150);
+setMode(location.hash!=='#flat');setTimeout(()=>plane.classList.add('in'),150);
 }
 </script></body></html>
